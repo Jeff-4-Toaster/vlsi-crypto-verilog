@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# Verilog simulation outputs & waveforms
+*.out
+*.vcd
+*.vvp
+*.lxt
+*.lxt2
+*.fst
+*.log
