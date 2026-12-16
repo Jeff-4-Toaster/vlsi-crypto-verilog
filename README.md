@@ -58,7 +58,7 @@
 
 ### 設計重點
 
-- **免查找表（LUT-Free）純組合邏輯架構**：透過複合有限體同構映射 $\text{GF}(2^8) \cong \text{GF}(((2^2)^2)^2)$ 實作 AES SubBytes 位元組替換（`in[7:0]` → `out[7:0]`），以純組合邏輯完成 $\text{GF}(2^8)$ 乘法反元素與 FIPS-197 仿射變換，取代傳統 256×8-bit ROM 查找表，大幅降低 ASIC 合成閘數與面積。
+- **免查找表（LUT-Free）純組合邏輯架構**：透過複合有限體同構映射 $\text{GF}(2^8) \cong \text{GF}(((2^2)^2)^2)$ 實作 AES SubBytes 位元組替換（`in[7:0]` → `out[7:0]`），以純組合邏輯完成 $\text{GF}(2^8)$ 乘法反元素與 FIPS-197 仿射變換，取代傳統 256×8-bit ROM 查找表，目標為降低面積。
 - **三階段模組化階層**：
   1. `mapping_stage1` (`M1`)：將輸入由 $\text{GF}(2^8)$ 同構映射至 $\text{GF}((2^4)^2)$ ，並透過共用子運算式（`x_61`、`x_4321`、`x_76`、`x_21`、`x_75`）減少 XOR 邏輯閘數。
   2. `mapping_stage2` (`M2`)：在 $\text{GF}((2^4)^2)$ 上進行乘法反元素運算，遞迴拆解為 `GF4_mul`（ $\text{GF}(2^4)$ 乘法器）、常數 $\lambda$ 縮放、`GF22_mul`（ $\text{GF}(2^2)$ 乘法器）與 $\text{GF}(2^2)$ 反元素運算。
@@ -72,16 +72,16 @@
 
 ## 模擬與驗證方式
 
-可使用 **Icarus Verilog**（`iverilog` / `vvp`）進行編譯與功能模擬，並可搭配 **GTKWave** 檢視輸出波形：
+可使用 **Icarus Verilog**（`iverilog` / `vvp`）進行編譯與功能模擬，並可搭配 **Surfer 或 GTKWave** 檢視輸出波形：
 
 ```bash
 # 1. SIMON 128/192 區塊加密器
 iverilog -o simon.out SimonBC.v SimonBCTB.v
 vvp simon.out
-gtkwave simonwf.vcd
+surfer simonwf.vcd
 
 # 2. 複合有限體 AES S-Box
 iverilog -o SubBytes.out SubByte.v SubByteTB.v
 vvp SubBytes.out
-gtkwave sBox.vcd
+surfer sBox.vcd
 ```
